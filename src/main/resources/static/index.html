@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagefold | Online bookstore</title>
+    <meta name="description" content="Pagefold is an online bookstore built with Spring Boot, Spring Security (JWT) and JPA.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" href="#/" aria-label="Pagefold home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Pagefold</span>
+    </a>
+    <nav id="nav" class="nav" aria-label="Main"></nav>
+    <div class="topbar-end">
+        <div id="account" class="account"></div>
+        <button id="cart-btn" class="btn btn-secondary cart-btn" type="button" aria-label="Open cart">
+            Cart <span id="cart-count" class="count" aria-hidden="true">0</span>
+        </button>
+    </div>
+</header>
+
+<main id="view" class="page" tabindex="-1"></main>
+
+<footer class="footer">
+    <p>Portfolio project built with Spring Boot, Spring Security (JWT), JPA and vanilla JavaScript.
+        <a href="/swagger-ui.html" target="_blank" rel="noopener">API docs</a></p>
+</footer>
+
+<!-- Sign in / create account -->
+<dialog id="auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form" novalidate>
+        <div class="dialog-head">
+            <h2 id="auth-title" class="dialog-title">Sign in</h2>
+            <button class="icon-close" type="button" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Account">
+            <button id="tab-login" class="tab" type="button" role="tab" aria-selected="true">Sign in</button>
+            <button id="tab-register" class="tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <div class="fields">
+            <div class="field" id="name-field" hidden>
+                <label for="a-name">Full name</label>
+                <input id="a-name" class="control" type="text" maxlength="100" autocomplete="name">
+            </div>
+            <div class="field">
+                <label for="a-email">Email</label>
+                <input id="a-email" class="control" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+                <label for="a-password">Password</label>
+                <input id="a-password" class="control" type="password" autocomplete="current-password" required>
+                <p id="password-hint" class="hint" hidden>Use at least 8 characters.</p>
+            </div>
+        </div>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button id="auth-submit" class="btn btn-primary wide" type="submit">Sign in</button>
+        <div id="demo-box" class="demo">
+            <p class="demo-title">Reviewing this project? Use a demo account.</p>
+            <div class="demo-actions">
+                <button class="btn btn-secondary btn-sm" type="button" data-demo="reader">Demo reader</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-demo="admin">Demo admin</button>
+            </div>
+        </div>
+    </form>
+</dialog>
+
+<!-- Book details -->
+<dialog id="book-dialog" class="wide-dialog" aria-labelledby="book-title">
+    <div id="book-content"></div>
+</dialog>
+
+<!-- Cart drawer -->
+<dialog id="cart-dialog" class="drawer" aria-labelledby="cart-title">
+    <div class="drawer-inner">
+        <div class="dialog-head">
+            <h2 id="cart-title" class="dialog-title">Your cart</h2>
+            <button class="icon-close" type="button" data-close aria-label="Close cart">&times;</button>
+        </div>
+        <div id="cart-body" class="cart-body"></div>
+        <div id="cart-foot" class="cart-foot"></div>
+    </div>
+</dialog>
+
+<!-- Add / edit book (admin) -->
+<dialog id="editor-dialog" aria-labelledby="editor-title">
+    <form id="editor-form">
+        <div class="dialog-head">
+            <h2 id="editor-title" class="dialog-title">Add book</h2>
+            <button class="icon-close" type="button" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="fields two">
+            <div class="field full">
+                <label for="e-title">Title</label>
+                <input id="e-title" class="control" type="text" maxlength="200" required>
+            </div>
+            <div class="field">
+                <label for="e-author">Author</label>
+                <input id="e-author" class="control" type="text" maxlength="120" required>
+            </div>
+            <div class="field">
+                <label for="e-category">Category</label>
+                <input id="e-category" class="control" type="text" list="category-options" maxlength="60" required>
+                <datalist id="category-options"></datalist>
+            </div>
+            <div class="field full">
+                <label for="e-description">Description</label>
+                <textarea id="e-description" class="control" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="field">
+                <label for="e-price">Price (INR)</label>
+                <input id="e-price" class="control" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div class="field">
+                <label for="e-stock">Copies in stock</label>
+                <input id="e-stock" class="control" type="number" min="0" max="100000" step="1" required>
+            </div>
+            <div class="field">
+                <label for="e-year">Published year</label>
+                <input id="e-year" class="control" type="number" min="1000" max="2100" step="1" required>
+            </div>
+        </div>
+        <p id="editor-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+            <button id="editor-save" class="btn btn-primary" type="submit">Add book</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Delete confirmation -->
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="confirm">
+        <h2 id="confirm-title" class="dialog-title">Delete this book?</h2>
+        <p id="confirm-text" class="muted"></p>
+        <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+            <button id="confirm-delete" class="btn btn-danger" type="button">Delete book</button>
+        </div>
+    </div>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
